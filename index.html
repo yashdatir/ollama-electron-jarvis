@@ -8,22 +8,22 @@
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500&display=swap');
 
     :root {
-      --bg-deep:       #020810;
-      --bg-panel:      #040d1a;
-      --bg-card:       #071428;
-      --accent-blue:   #00c8ff;
-      --accent-cyan:   #00ffe7;
-      --accent-gold:   #ffa500;
-      --accent-red:    #ff3c5a;
-      --accent-green:  #00ff88;
-      --text-primary:  #cde8ff;
-      --text-dim:      #4a7a9b;
-      --glow-blue:     0 0 8px #00c8ff88, 0 0 24px #00c8ff33;
-      --glow-cyan:     0 0 8px #00ffe788, 0 0 24px #00ffe733;
-      --border-glow:   1px solid #00c8ff44;
-      --font-display:  'Orbitron', sans-serif;
-      --font-mono:     'Share Tech Mono', monospace;
-      --font-body:     'Exo 2', sans-serif;
+      --bg-deep:      #020810;
+      --bg-panel:     #040d1a;
+      --bg-card:      #071428;
+      --accent-blue:  #00c8ff;
+      --accent-cyan:  #00ffe7;
+      --accent-gold:  #ffa500;
+      --accent-red:   #ff3c5a;
+      --accent-green: #00ff88;
+      --text-primary: #cde8ff;
+      --text-dim:     #4a7a9b;
+      --glow-blue:    0 0 8px #00c8ff88, 0 0 24px #00c8ff33;
+      --glow-cyan:    0 0 8px #00ffe788, 0 0 24px #00ffe733;
+      --border-glow:  1px solid #00c8ff44;
+      --font-display: 'Orbitron', sans-serif;
+      --font-mono:    'Share Tech Mono', monospace;
+      --font-body:    'Exo 2', sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,28 +36,23 @@
       overflow: hidden;
       user-select: none;
     }
+    .msg-bubble, #terminal-log { user-select: text; }
 
-    /* ── SCANLINES OVERLAY ── */
+    /* scanlines */
     body::before {
-      content: '';
-      position: fixed; inset: 0; z-index: 9999;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(0,200,255,0.018) 2px,
-        rgba(0,200,255,0.018) 4px
-      );
-      pointer-events: none;
+      content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px,
+        rgba(0,200,255,0.018) 2px, rgba(0,200,255,0.018) 4px);
     }
 
-    /* ── GRID LAYOUT ── */
+    /* ── GRID ── */
     #app {
       display: grid;
       grid-template-rows: 56px 1fr 200px;
       grid-template-columns: 260px 1fr 240px;
       height: 100vh; width: 100vw;
       gap: 6px; padding: 6px;
+      overflow: hidden;
     }
 
     /* ── HEADER ── */
@@ -70,18 +65,15 @@
       position: relative; overflow: hidden;
     }
     #header::after {
-      content: '';
-      position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
       background: linear-gradient(90deg, transparent, var(--accent-blue), var(--accent-cyan), var(--accent-blue), transparent);
       animation: sweep 3s linear infinite;
     }
-    @keyframes sweep { 0%{opacity:.4} 50%{opacity:1} 100%{opacity:.4} }
+    @keyframes sweep { 0%,100%{opacity:.4} 50%{opacity:1} }
 
     .header-logo {
-      font-family: var(--font-display);
-      font-size: 20px; font-weight: 900; letter-spacing: 6px;
-      color: var(--accent-blue);
-      text-shadow: var(--glow-blue);
+      font-family: var(--font-display); font-size: 20px; font-weight: 900;
+      letter-spacing: 6px; color: var(--accent-blue); text-shadow: var(--glow-blue);
     }
     .header-logo span { color: var(--accent-cyan); }
 
@@ -106,57 +98,50 @@
 
     /* ── SIDE PANELS ── */
     .panel {
-      background: var(--bg-panel);
-      border: var(--border-glow);
-      border-radius: 2px;
-      padding: 12px;
-      overflow: hidden;
-      display: flex; flex-direction: column; gap: 10px;
+      background: var(--bg-panel); border: var(--border-glow); border-radius: 2px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      min-height: 0; overflow: hidden; /* panel itself doesn't scroll */
     }
     .panel-title {
       font-family: var(--font-display); font-size: 9px; font-weight: 700;
-      letter-spacing: 3px; color: var(--accent-blue);
-      text-transform: uppercase; border-bottom: 1px solid #00c8ff22;
-      padding-bottom: 6px;
+      letter-spacing: 3px; color: var(--accent-blue); text-transform: uppercase;
+      border-bottom: 1px solid #00c8ff22; padding-bottom: 6px; flex-shrink: 0;
     }
 
-    /* ── LEFT PANEL: System Stats ── */
+    /* left panel inner scroll wrapper */
+    #left-inner {
+      flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    #left-inner::-webkit-scrollbar { width: 3px; }
+    #left-inner::-webkit-scrollbar-thumb { background: #1a3a5a; border-radius: 2px; }
+
     #left-panel { grid-row: 2; grid-column: 1; }
 
-    .stat-block { display: flex; flex-direction: column; gap: 5px; }
+    .stat-block { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
     .stat-label {
       font-family: var(--font-mono); font-size: 10px; color: var(--text-dim);
       display: flex; justify-content: space-between;
     }
     .stat-label span { color: var(--accent-cyan); }
-
-    .bar-track {
-      height: 5px; background: #0a1f33; border-radius: 2px; overflow: hidden;
-      position: relative;
-    }
+    .bar-track { height: 5px; background: #0a1f33; border-radius: 2px; overflow: hidden; }
     .bar-fill {
       height: 100%; border-radius: 2px;
       background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
-      box-shadow: 0 0 6px var(--accent-cyan);
-      transition: width 0.8s ease;
+      box-shadow: 0 0 6px var(--accent-cyan); transition: width 0.8s ease;
     }
     .bar-fill.warn { background: linear-gradient(90deg, var(--accent-gold), #ffcc44); }
     .bar-fill.crit { background: linear-gradient(90deg, var(--accent-red), #ff6688); }
 
     .mini-chart {
-      height: 40px; width: 100%;
-      border: 1px solid #00c8ff18;
-      background: #020810;
-      position: relative; overflow: hidden;
+      height: 40px; width: 100%; flex-shrink: 0;
+      border: 1px solid #00c8ff18; background: #020810; overflow: hidden;
     }
     .mini-chart canvas { width: 100%; height: 100%; }
 
-    /* Model selector */
-    .model-select-wrap { display: flex; flex-direction: column; gap: 4px; }
-    .model-select-wrap label {
-      font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);
-      letter-spacing: 1px;
-    }
+    .model-select-wrap { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+    .model-select-wrap label { font-family: var(--font-mono); font-size: 9px; color: var(--text-dim); letter-spacing: 1px; }
+
     select {
       background: #030f1e; border: 1px solid #00c8ff33;
       color: var(--accent-cyan); font-family: var(--font-mono); font-size: 11px;
@@ -166,90 +151,77 @@
 
     .btn {
       font-family: var(--font-display); font-size: 9px; font-weight: 700;
-      letter-spacing: 2px; text-transform: uppercase;
-      padding: 7px 12px; border: 1px solid var(--accent-blue);
-      background: transparent; color: var(--accent-blue);
-      cursor: pointer; border-radius: 1px; transition: all .2s;
+      letter-spacing: 2px; text-transform: uppercase; padding: 7px 12px;
+      border: 1px solid var(--accent-blue); background: transparent;
+      color: var(--accent-blue); cursor: pointer; border-radius: 1px; transition: all .2s;
     }
-    .btn:hover {
-      background: var(--accent-blue); color: #000;
-      box-shadow: var(--glow-blue);
-    }
+    .btn:hover { background: var(--accent-blue); color: #000; box-shadow: var(--glow-blue); }
     .btn.danger { border-color: var(--accent-red); color: var(--accent-red); }
     .btn.danger:hover { background: var(--accent-red); color: #000; box-shadow: 0 0 10px var(--accent-red); }
     .btn.success { border-color: var(--accent-green); color: var(--accent-green); }
     .btn.success:hover { background: var(--accent-green); color: #000; }
 
-    /* ── CENTER PANEL: Chat ── */
+    .mem-list { display: flex; flex-direction: column; gap: 4px; }
+    .mem-item {
+      font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);
+      background: #020c18; padding: 4px 7px; border-left: 2px solid var(--accent-blue);
+      cursor: pointer; flex-shrink: 0;
+    }
+    .mem-item:hover { color: var(--text-primary); }
+
+    .section-divider { height: 1px; background: linear-gradient(90deg, transparent, #00c8ff33, transparent); flex-shrink: 0; }
+
+    /* ── CENTER PANEL ── */
     #center-panel {
       grid-row: 2; grid-column: 2;
       display: flex; flex-direction: column;
       background: var(--bg-panel); border: var(--border-glow);
+      min-height: 0; overflow: hidden;
     }
-
     #arc-reactor {
-      display: flex; justify-content: center; padding: 10px 0 4px;
-      flex-shrink: 0;
+      display: flex; justify-content: center; padding: 10px 0 4px; flex-shrink: 0;
     }
     .reactor {
       width: 60px; height: 60px; position: relative;
       display: flex; align-items: center; justify-content: center;
     }
     .reactor-ring {
-      position: absolute;
-      border: 2px solid transparent;
-      border-radius: 50%;
-      animation: spin linear infinite;
+      position: absolute; border: 2px solid transparent;
+      border-radius: 50%; animation: spin linear infinite;
     }
-    .reactor-ring:nth-child(1) {
-      width: 60px; height: 60px;
-      border-top-color: var(--accent-blue);
-      border-right-color: var(--accent-blue);
-      animation-duration: 2s;
-    }
-    .reactor-ring:nth-child(2) {
-      width: 46px; height: 46px;
-      border-bottom-color: var(--accent-cyan);
-      border-left-color: var(--accent-cyan);
-      animation-duration: 1.4s; animation-direction: reverse;
-    }
-    .reactor-ring:nth-child(3) {
-      width: 32px; height: 32px;
-      border-top-color: var(--accent-gold);
-      animation-duration: 0.9s;
-    }
+    .reactor-ring:nth-child(1) { width:60px;height:60px; border-top-color:var(--accent-blue); border-right-color:var(--accent-blue); animation-duration:2s; }
+    .reactor-ring:nth-child(2) { width:46px;height:46px; border-bottom-color:var(--accent-cyan); border-left-color:var(--accent-cyan); animation-duration:1.4s; animation-direction:reverse; }
+    .reactor-ring:nth-child(3) { width:32px;height:32px; border-top-color:var(--accent-gold); animation-duration:0.9s; }
     .reactor-core {
-      width: 18px; height: 18px; border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, var(--accent-cyan) 40%, var(--accent-blue) 100%);
+      width: 18px; height: 18px; border-radius: 50%; z-index: 1;
+      background: radial-gradient(circle, #fff 0%, var(--accent-cyan) 40%, var(--accent-blue) 100%);
       box-shadow: 0 0 12px var(--accent-cyan), 0 0 30px var(--accent-blue);
-      z-index: 1;
       transition: transform 0.3s;
     }
-    .reactor-core.speaking {
-      animation: pulse-core 0.4s ease-in-out infinite;
-    }
+    .reactor-core.speaking { animation: pulse-core 0.4s ease-in-out infinite; }
     @keyframes pulse-core {
-      0%,100%{ transform: scale(1); box-shadow: 0 0 12px var(--accent-cyan), 0 0 30px var(--accent-blue); }
-      50%{ transform: scale(1.3); box-shadow: 0 0 24px var(--accent-cyan), 0 0 50px var(--accent-blue); }
+      0%,100%{ transform:scale(1); box-shadow:0 0 12px var(--accent-cyan),0 0 30px var(--accent-blue); }
+      50%{ transform:scale(1.3); box-shadow:0 0 24px var(--accent-cyan),0 0 50px var(--accent-blue); }
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* ── CHAT LOG — key scrollable area ── */
     #chat-log {
-      flex: 1; overflow-y: auto; padding: 10px 14px;
+      flex: 1;
+      min-height: 0;          /* CRITICAL: without this, flex child won't shrink */
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 14px 14px;
       display: flex; flex-direction: column; gap: 10px;
       scroll-behavior: smooth;
     }
-    #chat-log::-webkit-scrollbar { width: 3px; }
+    #chat-log::-webkit-scrollbar { width: 4px; }
+    #chat-log::-webkit-scrollbar-track { background: #010810; }
     #chat-log::-webkit-scrollbar-thumb { background: var(--accent-blue); border-radius: 2px; }
+    #chat-log::before { content: ''; flex: 1; min-height: 0; } /* push msgs to bottom */
 
-    .msg {
-      display: flex; gap: 8px; align-items: flex-start;
-      animation: fadeSlideIn 0.3s ease;
-    }
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    .msg { display: flex; gap: 8px; align-items: flex-start; animation: fadeUp 0.25s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
     .msg.user { flex-direction: row-reverse; }
     .msg-avatar {
       width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
@@ -258,67 +230,58 @@
     }
     .msg.ai .msg-avatar {
       background: radial-gradient(circle, var(--accent-blue), #002244);
-      border: 1px solid var(--accent-blue);
-      color: var(--accent-cyan);
+      border: 1px solid var(--accent-blue); color: var(--accent-cyan);
       box-shadow: var(--glow-blue);
     }
     .msg.user .msg-avatar {
       background: radial-gradient(circle, #1a3a1a, #00330d);
-      border: 1px solid var(--accent-green);
-      color: var(--accent-green);
+      border: 1px solid var(--accent-green); color: var(--accent-green);
     }
     .msg-bubble {
       max-width: 75%; padding: 8px 12px; border-radius: 2px;
       font-family: var(--font-body); font-size: 13px; line-height: 1.6;
+      word-break: break-word;
     }
     .msg.ai .msg-bubble {
       background: #040f20; border: 1px solid #00c8ff22;
-      color: var(--text-primary);
-      border-left: 2px solid var(--accent-blue);
+      color: var(--text-primary); border-left: 2px solid var(--accent-blue);
     }
     .msg.user .msg-bubble {
       background: #041a0e; border: 1px solid #00ff8822;
-      color: #ccffdd;
-      border-right: 2px solid var(--accent-green);
+      color: #ccffdd; border-right: 2px solid var(--accent-green);
     }
     .msg-bubble pre {
       background: #020a14; padding: 8px; border-radius: 2px;
       border-left: 2px solid var(--accent-gold);
       font-family: var(--font-mono); font-size: 11px;
-      overflow-x: auto; margin-top: 6px; white-space: pre-wrap;
-      color: #ffdd88;
+      overflow-x: auto; margin-top: 6px; white-space: pre-wrap; color: #ffdd88;
     }
     .msg-bubble code {
       font-family: var(--font-mono); background: #010810;
-      padding: 1px 5px; border-radius: 2px; color: var(--accent-gold);
-      font-size: 11px;
+      padding: 1px 5px; border-radius: 2px; color: var(--accent-gold); font-size: 11px;
     }
 
-    .typing-indicator {
-      display: flex; gap: 5px; align-items: center; padding: 4px 0;
-    }
+    .typing-indicator { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
     .typing-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--accent-blue);
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent-blue);
       animation: typeBounce 0.8s ease-in-out infinite;
     }
-    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.30s; }
-    @keyframes typeBounce {
-      0%,100%{ transform: translateY(0); opacity:.4; }
-      50%{ transform: translateY(-5px); opacity:1; }
+    .typing-dot:nth-child(2){animation-delay:.15s}
+    .typing-dot:nth-child(3){animation-delay:.30s}
+    @keyframes typeBounce { 0%,100%{transform:translateY(0);opacity:.4} 50%{transform:translateY(-5px);opacity:1} }
+    .thinking-text {
+      font-family: var(--font-mono); font-size: 10px; color: var(--accent-blue);
+      letter-spacing: 2px; animation: flicker 1s ease-in-out infinite; margin-left: 8px;
     }
+    @keyframes flicker { 0%,100%{opacity:1} 40%{opacity:.4} 70%{opacity:.9} }
 
-    /* ── BOTTOM INPUT ── */
+    /* ── INPUT AREA ── */
     #input-area {
       grid-row: 3; grid-column: 1 / -1;
       background: var(--bg-panel); border: var(--border-glow);
-      padding: 10px 14px;
-      display: flex; flex-direction: column; gap: 8px;
+      padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
     }
-    #input-row {
-      display: flex; gap: 8px; align-items: flex-end;
-    }
+    #input-row { display: flex; gap: 8px; align-items: flex-end; }
     #user-input {
       flex: 1; background: #020c18; border: 1px solid #00c8ff33;
       color: var(--text-primary); font-family: var(--font-body); font-size: 13px;
@@ -328,6 +291,12 @@
     }
     #user-input:focus { border-color: var(--accent-blue); box-shadow: var(--glow-blue); }
     #user-input::placeholder { color: var(--text-dim); }
+    #user-input.listening {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 8px #ff3c5a88;
+      animation: border-pulse 1s ease-in-out infinite;
+    }
+    @keyframes border-pulse { 0%,100%{border-color:var(--accent-red)} 50%{border-color:#ff8888} }
 
     .icon-btn {
       width: 44px; height: 44px; border-radius: 50%;
@@ -337,15 +306,17 @@
       transition: all .2s; flex-shrink: 0;
     }
     .icon-btn:hover { background: var(--accent-blue); color: #000; box-shadow: var(--glow-blue); }
-    .icon-btn.active { background: var(--accent-red); border-color: var(--accent-red); color: #fff; animation: pulse-ring 1s ease-in-out infinite; }
+    .icon-btn.active {
+      background: var(--accent-red); border-color: var(--accent-red); color: #fff;
+      animation: pulse-ring 1s ease-in-out infinite;
+    }
+    .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
     @keyframes pulse-ring {
       0%,100%{ box-shadow: 0 0 0 0 rgba(255,60,90,.4); }
       50%{ box-shadow: 0 0 0 10px rgba(255,60,90,0); }
     }
 
-    #quick-cmds {
-      display: flex; gap: 6px; flex-wrap: wrap;
-    }
+    #quick-cmds { display: flex; gap: 6px; flex-wrap: wrap; }
     .quick-chip {
       font-family: var(--font-mono); font-size: 10px; padding: 3px 10px;
       border: 1px solid #00c8ff22; background: #020c18; color: var(--text-dim);
@@ -353,59 +324,56 @@
     }
     .quick-chip:hover { border-color: var(--accent-blue); color: var(--accent-blue); background: #040f1c; }
 
-    /* ── RIGHT PANEL: Tools / Info ── */
+    /* ── RIGHT PANEL ── */
     #right-panel { grid-row: 2; grid-column: 3; }
 
-    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    /* right panel inner layout: tools + waveform are fixed, log grows */
+    #right-inner {
+      flex: 1; min-height: 0;
+      display: flex; flex-direction: column; gap: 10px;
+      overflow: hidden;
+    }
+
+    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; flex-shrink: 0; }
     .tool-card {
-      background: #020c18; border: 1px solid #00c8ff18;
-      padding: 8px 6px; text-align: center; cursor: pointer;
-      border-radius: 2px; transition: all .2s;
+      background: #020c18; border: 1px solid #00c8ff18; padding: 8px 6px;
+      text-align: center; cursor: pointer; border-radius: 2px; transition: all .2s;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
     .tool-card:hover { border-color: var(--accent-blue); background: #040f20; box-shadow: var(--glow-blue); }
     .tool-card .t-icon { font-size: 18px; }
     .tool-card .t-label { font-family: var(--font-mono); font-size: 9px; color: var(--text-dim); letter-spacing: 1px; }
 
-    /* Voice waveform */
     #waveform-wrap {
-      height: 30px; position: relative; overflow: hidden;
-      border: 1px solid #00c8ff18; background: #010810;
+      height: 36px; flex-shrink: 0;
+      border: 1px solid #00c8ff18; background: #010810; overflow: hidden;
     }
-    #waveform-wrap canvas { width: 100%; height: 100%; }
+    #waveform-wrap canvas { width: 100%; height: 100%; display: block; }
 
-    /* Weather / info widget */
-    .info-widget {
-      background: #020c18; border: 1px solid #00c8ff18; padding: 8px;
-      font-family: var(--font-mono); font-size: 10px; color: var(--text-dim);
+    /* ── SYSTEM LOG — scrollable box inside right panel ── */
+    #log-box {
+      flex: 1;           /* takes remaining space in #right-inner */
+      min-height: 0;     /* CRITICAL: allows it to shrink and scroll */
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #010810;
+      border: 1px solid #00c8ff18;
+      padding: 6px;
+      font-family: var(--font-mono); font-size: 10px; color: #44aa66;
     }
-    .info-widget .val { color: var(--accent-cyan); font-size: 14px; font-weight: bold; }
+    #log-box::-webkit-scrollbar { width: 3px; }
+    #log-box::-webkit-scrollbar-track { background: transparent; }
+    #log-box::-webkit-scrollbar-thumb { background: var(--accent-green); border-radius: 2px; }
 
-    /* Log output */
-    #terminal-log {
-      flex: 1; overflow-y: auto; font-family: var(--font-mono); font-size: 10px;
-      color: #44aa66; background: #010810; padding: 6px;
-      border: 1px solid #00c8ff12;
-    }
-    #terminal-log::-webkit-scrollbar { width: 2px; }
-    #terminal-log::-webkit-scrollbar-thumb { background: var(--accent-green); }
-    .log-line { line-height: 1.5; }
-    .log-line.err { color: var(--accent-red); }
+    .log-line { line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
+    .log-line.err  { color: var(--accent-red); }
     .log-line.warn { color: var(--accent-gold); }
-    .log-line.info { color: var(--accent-blue); }
+    .log-line.info { color: #4dc8ff; }
 
-    /* Memory badges */
-    .mem-list {
-      display: flex; flex-direction: column; gap: 4px; overflow-y: auto; max-height: 100px;
-    }
-    .mem-item {
-      font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);
-      background: #020c18; padding: 4px 7px; border-left: 2px solid var(--accent-blue);
-      cursor: pointer;
-    }
-    .mem-item:hover { color: var(--text-primary); }
+    /* tts voice area — fixed height */
+    #tts-area { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
 
-    /* Notification toast */
+    /* Toast */
     #toast-wrap {
       position: fixed; top: 70px; right: 12px; z-index: 9998;
       display: flex; flex-direction: column; gap: 6px; pointer-events: none;
@@ -415,21 +383,20 @@
       padding: 8px 14px; font-family: var(--font-mono); font-size: 11px;
       color: var(--accent-cyan); box-shadow: var(--glow-blue);
       animation: slideIn .3s ease, fadeOut .3s ease 2.7s forwards;
-      pointer-events: auto; max-width: 280px;
+      pointer-events: auto; max-width: 300px;
     }
     .toast.err { border-color: var(--accent-red); color: var(--accent-red); box-shadow: 0 0 10px var(--accent-red); }
     @keyframes slideIn { from{transform:translateX(30px);opacity:0} to{transform:none;opacity:1} }
     @keyframes fadeOut { to{opacity:0} }
 
-    /* modal */
+    /* Modal */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 9990;
       display: flex; align-items: center; justify-content: center;
     }
     .modal-box {
       background: var(--bg-card); border: var(--border-glow);
-      padding: 24px; min-width: 360px; max-width: 520px;
-      font-family: var(--font-body);
+      padding: 24px; min-width: 360px; max-width: 520px; font-family: var(--font-body);
     }
     .modal-title {
       font-family: var(--font-display); font-size: 13px; letter-spacing: 3px;
@@ -442,88 +409,70 @@
       color: var(--text-primary); font-family: var(--font-mono); font-size: 12px;
       padding: 7px 10px; outline: none;
     }
-    input[type=text]:focus, input[type=number]:focus { border-color: var(--accent-blue); }
+    input:focus { border-color: var(--accent-blue); }
 
-    /* scrollbar global */
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #1a3a5a; border-radius: 2px; }
-
-    /* ── Thinking animation ── */
-    .thinking-text {
-      font-family: var(--font-mono); font-size: 10px;
-      color: var(--accent-blue); letter-spacing: 2px;
-      animation: flicker 1s ease-in-out infinite;
-    }
-    @keyframes flicker { 0%,100%{opacity:1} 40%{opacity:.4} 70%{opacity:.9} }
-
-    .section-divider {
-      height: 1px; background: linear-gradient(90deg, transparent, #00c8ff33, transparent);
-      margin: 4px 0;
-    }
   </style>
 </head>
 <body>
-
 <div id="app">
 
-  <!-- ── HEADER ── -->
+  <!-- HEADER -->
   <header id="header">
     <div class="header-logo">J.A.R.<span>V.I.S</span></div>
     <div class="header-status">
-      <span><span class="status-dot green" id="dot-ollama"></span><span id="label-ollama">OLLAMA OFFLINE</span></span>
-      <span><span class="status-dot yellow" id="dot-voice"></span>VOICE READY</span>
-      <span><span class="status-dot green"></span>SYSTEM ONLINE</span>
+      <span><span class="status-dot red" id="dot-ollama"></span><span id="label-ollama">OLLAMA OFFLINE</span></span>
+      <span><span class="status-dot yellow" id="dot-stt"></span><span id="label-stt">STT READY</span></span>
+      <span><span class="status-dot green" id="dot-tts"></span><span id="label-tts">TTS ON</span></span>
     </div>
     <div id="sys-time">--:--:--</div>
   </header>
 
-  <!-- ── LEFT PANEL ── -->
+  <!-- LEFT PANEL -->
   <aside id="left-panel" class="panel">
     <div class="panel-title">⬡ System Diagnostics</div>
-
-    <div class="stat-block">
-      <div class="stat-label">CPU USAGE<span id="cpu-val">--</span></div>
-      <div class="bar-track"><div class="bar-fill" id="cpu-bar" style="width:0%"></div></div>
+    <div id="left-inner">
+      <div class="stat-block">
+        <div class="stat-label">CPU USAGE<span id="cpu-val">--</span></div>
+        <div class="bar-track"><div class="bar-fill" id="cpu-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-label">MEMORY<span id="mem-val">--</span></div>
+        <div class="bar-track"><div class="bar-fill" id="mem-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-label">GPU VRAM<span id="gpu-val">--</span></div>
+        <div class="bar-track"><div class="bar-fill warn" id="gpu-bar" style="width:0%"></div></div>
+      </div>
+      <div class="mini-chart"><canvas id="cpu-chart"></canvas></div>
+      <div class="section-divider"></div>
+      <div class="model-select-wrap">
+        <label>ACTIVE MODEL</label>
+        <select id="model-select">
+          <option value="llama3">llama3</option>
+          <option value="mistral">mistral</option>
+          <option value="codellama">codellama</option>
+          <option value="gemma">gemma</option>
+          <option value="phi3">phi3</option>
+          <option value="qwen2">qwen2</option>
+        </select>
+      </div>
+      <div class="model-select-wrap">
+        <label>OLLAMA HOST</label>
+        <input type="text" id="ollama-host" value="http://localhost:11434"
+          style="width:100%;background:#020c18;border:1px solid #00c8ff33;color:var(--text-primary);font-family:var(--font-mono);font-size:10px;padding:5px 8px;outline:none;">
+      </div>
+      <button class="btn" onclick="checkOllama()">▶ PING OLLAMA</button>
+      <button class="btn danger" onclick="clearChat()">✕ CLEAR CHAT</button>
+      <div class="section-divider"></div>
+      <div class="panel-title">⬡ Memory Log</div>
+      <div class="mem-list" id="mem-list"></div>
     </div>
-    <div class="stat-block">
-      <div class="stat-label">MEMORY<span id="mem-val">--</span></div>
-      <div class="bar-track"><div class="bar-fill" id="mem-bar" style="width:0%"></div></div>
-    </div>
-    <div class="stat-block">
-      <div class="stat-label">GPU VRAM<span id="gpu-val">--</span></div>
-      <div class="bar-track"><div class="bar-fill warn" id="gpu-bar" style="width:0%"></div></div>
-    </div>
-
-    <div class="mini-chart"><canvas id="cpu-chart"></canvas></div>
-    <div class="section-divider"></div>
-
-    <div class="model-select-wrap">
-      <label>ACTIVE MODEL</label>
-      <select id="model-select">
-        <option value="llama3">llama3</option>
-        <option value="mistral">mistral</option>
-        <option value="codellama">codellama</option>
-        <option value="gemma">gemma</option>
-        <option value="phi3">phi3</option>
-        <option value="qwen2">qwen2</option>
-      </select>
-    </div>
-
-    <div class="model-select-wrap">
-      <label>OLLAMA HOST</label>
-      <input type="text" id="ollama-host" value="http://localhost:11434" style="width:100%;background:#020c18;border:1px solid #00c8ff33;color:var(--text-primary);font-family:var(--font-mono);font-size:10px;padding:5px 8px;outline:none;">
-    </div>
-
-    <button class="btn" onclick="checkOllama()" style="margin-top:2px;">▶ PING OLLAMA</button>
-    <button class="btn danger" onclick="clearChat()">✕ CLEAR CHAT</button>
-
-    <div class="section-divider"></div>
-    <div class="panel-title">⬡ Memory Log</div>
-    <div class="mem-list" id="mem-list"></div>
   </aside>
 
-  <!-- ── CENTER PANEL ── -->
+  <!-- CENTER PANEL -->
   <main id="center-panel">
     <div id="arc-reactor">
       <div class="reactor">
@@ -533,63 +482,49 @@
         <div class="reactor-core" id="reactor-core"></div>
       </div>
     </div>
-
-    <div id="chat-log">
-      <!-- messages injected here -->
-    </div>
+    <div id="chat-log"></div>
   </main>
 
-  <!-- ── RIGHT PANEL ── -->
+  <!-- RIGHT PANEL -->
   <aside id="right-panel" class="panel">
     <div class="panel-title">⬡ Tools</div>
-    <div class="tool-grid">
-      <div class="tool-card" onclick="quickAsk('What is the current date and time?')">
-        <div class="t-icon">🕐</div><div class="t-label">DATE/TIME</div>
+    <div id="right-inner">
+      <div class="tool-grid">
+        <div class="tool-card" onclick="quickAsk('What is the current date and time?')"><div class="t-icon">🕐</div><div class="t-label">DATE/TIME</div></div>
+        <div class="tool-card" onclick="openSettings()"><div class="t-icon">⚙️</div><div class="t-label">SETTINGS</div></div>
+        <div class="tool-card" onclick="quickAsk('Tell me a random interesting tech fact.')"><div class="t-icon">💡</div><div class="t-label">FACT</div></div>
+        <div class="tool-card" onclick="quickAsk('Generate a to-do list template for today.')"><div class="t-icon">📋</div><div class="t-label">TODO</div></div>
+        <div class="tool-card" onclick="quickAsk('Write a motivational quote for a software engineer.')"><div class="t-icon">🎯</div><div class="t-label">MOTIVATE</div></div>
+        <div class="tool-card" onclick="quickAsk('What are the latest AI trends in 2026?')"><div class="t-icon">🤖</div><div class="t-label">AI NEWS</div></div>
+        <div class="tool-card" onclick="quickAsk('Write a Python hello world script and explain it.')"><div class="t-icon">💻</div><div class="t-label">CODE</div></div>
+        <div class="tool-card" onclick="exportChat()"><div class="t-icon">💾</div><div class="t-label">EXPORT</div></div>
       </div>
-      <div class="tool-card" onclick="openSettings()">
-        <div class="t-icon">⚙️</div><div class="t-label">SETTINGS</div>
-      </div>
-      <div class="tool-card" onclick="quickAsk('Tell me a random interesting tech fact.')">
-        <div class="t-icon">💡</div><div class="t-label">FACT</div>
-      </div>
-      <div class="tool-card" onclick="quickAsk('Generate a to-do list template for today.')">
-        <div class="t-icon">📋</div><div class="t-label">TODO</div>
-      </div>
-      <div class="tool-card" onclick="quickAsk('Write a motivational quote for an engineer.')">
-        <div class="t-icon">🎯</div><div class="t-label">MOTIVATE</div>
-      </div>
-      <div class="tool-card" onclick="quickAsk('Summarize what you know about current AI trends.')">
-        <div class="t-icon">🤖</div><div class="t-label">AI NEWS</div>
-      </div>
-      <div class="tool-card" onclick="quickAsk('Write a Python hello world script.')">
-        <div class="t-icon">💻</div><div class="t-label">CODE</div>
-      </div>
-      <div class="tool-card" onclick="exportChat()">
-        <div class="t-icon">💾</div><div class="t-label">EXPORT</div>
-      </div>
-    </div>
 
-    <div class="section-divider"></div>
-    <div class="panel-title">⬡ Voice Waveform</div>
-    <div id="waveform-wrap"><canvas id="waveform-canvas"></canvas></div>
+      <div class="section-divider"></div>
+      <div class="panel-title" style="flex-shrink:0;">⬡ Voice Waveform</div>
+      <div id="waveform-wrap"><canvas id="waveform-canvas"></canvas></div>
 
-    <div class="section-divider"></div>
-    <div class="panel-title">⬡ TTS Voice</div>
-    <div class="model-select-wrap">
-      <label>VOICE ENGINE</label>
-      <select id="tts-voice-select" style="font-size:10px;"></select>
-    </div>
-    <div style="display:flex;gap:5px;margin-top:2px;">
-      <button class="btn success" onclick="toggleTTS()" id="tts-toggle-btn" style="flex:1;font-size:8px;">TTS OFF</button>
-      <button class="btn" onclick="stopSpeech()" style="flex:1;font-size:8px;">⏹ STOP</button>
-    </div>
+      <div id="tts-area">
+        <div class="section-divider"></div>
+        <div class="panel-title">⬡ TTS Voice</div>
+        <div class="model-select-wrap">
+          <label>VOICE ENGINE</label>
+          <select id="tts-voice-select" style="font-size:10px;"></select>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="btn success" id="tts-toggle-btn" onclick="toggleTTS()" style="flex:1;font-size:8px;">🔊 TTS ON</button>
+          <button class="btn" onclick="stopSpeech()" style="flex:1;font-size:8px;">⏹ STOP</button>
+        </div>
+      </div>
 
-    <div class="section-divider"></div>
-    <div class="panel-title">⬡ System Log</div>
-    <div id="terminal-log"></div>
+      <div class="section-divider"></div>
+      <div class="panel-title" style="flex-shrink:0;">⬡ System Log</div>
+      <!-- log-box: flex:1 + min-height:0 makes it scrollable -->
+      <div id="log-box"></div>
+    </div>
   </aside>
 
-  <!-- ── INPUT AREA ── -->
+  <!-- INPUT AREA -->
   <footer id="input-area">
     <div id="quick-cmds">
       <span class="quick-chip" onclick="quickAsk('Hello JARVIS, introduce yourself.')">👋 Introduce</span>
@@ -600,15 +535,14 @@
       <span class="quick-chip" onclick="quickAsk('What is the meaning of life?')">🌌 Philosophy</span>
     </div>
     <div id="input-row">
-      <button class="icon-btn" id="mic-btn" title="Voice Input" onclick="toggleVoice()">🎙️</button>
-      <textarea id="user-input" rows="1" placeholder="Speak your command, sir…" onkeydown="handleKey(event)"></textarea>
-      <button class="icon-btn" title="Send" onclick="sendMessage()">⚡</button>
-      <button class="icon-btn" title="Image" onclick="toast('Image input coming soon.')">📎</button>
+      <button class="icon-btn" id="mic-btn" title="Click to speak" onclick="toggleVoice()">🎙️</button>
+      <textarea id="user-input" rows="1" placeholder="Speak your command, sir…"></textarea>
+      <button class="icon-btn" id="send-btn" title="Send">⚡</button>
+      <button class="icon-btn" title="Export chat" onclick="exportChat()">💾</button>
     </div>
   </footer>
 </div>
 
-<!-- Toast container -->
 <div id="toast-wrap"></div>
 
 <!-- Settings Modal -->
@@ -616,292 +550,270 @@
   <div class="modal-box">
     <div class="modal-title">⚙ JARVIS SETTINGS <span class="modal-close" onclick="closeSettings()">✕</span></div>
     <label class="field-label">SYSTEM PROMPT</label>
-    <textarea id="system-prompt" rows="5" style="width:100%;background:#020c18;border:1px solid #00c8ff33;color:var(--text-primary);font-family:var(--font-mono);font-size:11px;padding:8px;outline:none;resize:vertical;">You are JARVIS, a sophisticated AI assistant. You are precise, intelligent, and slightly formal — like Tony Stark's assistant. You provide detailed, accurate answers and can assist with coding, analysis, creative tasks, and general knowledge. When writing code, always use proper formatting inside code blocks.</textarea>
+    <textarea id="system-prompt" rows="5" style="width:100%;background:#020c18;border:1px solid #00c8ff33;color:var(--text-primary);font-family:var(--font-mono);font-size:11px;padding:8px;outline:none;resize:vertical;"></textarea>
     <label class="field-label">TEMPERATURE (0–2)</label>
     <input type="number" id="temp-input" value="0.7" min="0" max="2" step="0.1">
     <label class="field-label">MAX TOKENS</label>
     <input type="number" id="max-tokens" value="2048" min="128" max="8192" step="128">
     <div style="display:flex;gap:8px;margin-top:16px;">
       <button class="btn success" onclick="saveSettings()" style="flex:1;">SAVE</button>
-      <button class="btn danger"  onclick="closeSettings()" style="flex:1;">CANCEL</button>
+      <button class="btn danger" onclick="closeSettings()" style="flex:1;">CANCEL</button>
     </div>
   </div>
 </div>
 
 <script>
-// ══════════════════════════════════════════════════════════════
+'use strict';
+// ════════════════════════════════════════════
 // STATE
-// ══════════════════════════════════════════════════════════════
-let chatHistory     = [];
-let memoryItems     = [];
-let ttsEnabled      = false;
-let isListening     = false;
-let isGenerating    = false;
-let recognition     = null;
-let currentUtterance= null;
-let cpuHistory      = Array(50).fill(0);
-let audioCtx        = null;
-let analyserNode    = null;
-let micStream       = null;
-let waveAnimId      = null;
-
-const settings = {
-  systemPrompt: `You are JARVIS, a sophisticated AI assistant. You are precise, intelligent, and slightly formal — like Tony Stark's assistant. You provide detailed, accurate answers and can assist with coding, analysis, creative tasks, and general knowledge. When writing code, always use proper formatting inside code blocks.`,
-  temperature: 0.7,
-  maxTokens: 2048
+// ════════════════════════════════════════════
+navigator.mediaDevices.getUserMedia({audio:true})
+const state = {
+  chatHistory:  [],
+  memoryItems:  [],
+  ttsEnabled:   true,
+  isListening:  false,
+  isGenerating: false,
+  cpuHistory:   Array(50).fill(0),
+  ttsVoices:    [],
+  recognition:  null,
+  audioCtx:     null,
+  analyser:     null,
+  micStream:    null,
+  waveAnimId:   null,
+  idleAnimId:   null,
 };
 
-// ══════════════════════════════════════════════════════════════
+const settings = {
+  systemPrompt: 'You are JARVIS, a sophisticated AI assistant — precise, intelligent, and slightly formal, like Tony Stark\'s assistant. Provide detailed, accurate answers. When writing code, always wrap it in ``` code blocks with the language name.',
+  temperature:  0.7,
+  maxTokens:    2048,
+};
+
+// ════════════════════════════════════════════
 // CLOCK
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 function updateClock() {
   const now = new Date();
   document.getElementById('sys-time').textContent =
-    now.toLocaleTimeString('en-US', {hour12: false}) + ' · ' +
+    now.toLocaleTimeString('en-US', {hour12:false}) + ' · ' +
     now.toLocaleDateString('en-US', {month:'short', day:'2-digit'});
 }
 setInterval(updateClock, 1000);
 updateClock();
 
-// ══════════════════════════════════════════════════════════════
-// FAKE SYSTEM STATS (simulated — real values need Electron IPC)
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
+// SIMULATED STATS
+// ════════════════════════════════════════════
 function simulateStats() {
-  const cpu = Math.min(100, Math.max(5, parseFloat((cpuHistory[cpuHistory.length-1] || 30) + (Math.random()*14 - 7)).toFixed(1)));
-  const mem = parseFloat((40 + Math.sin(Date.now()/8000)*15 + Math.random()*5).toFixed(1));
-  const gpu = parseFloat((55 + Math.cos(Date.now()/6000)*20 + Math.random()*4).toFixed(1));
-
-  cpuHistory.push(cpu); if(cpuHistory.length > 50) cpuHistory.shift();
-
-  setBar('cpu', cpu, `${cpu}%`);
-  setBar('mem', mem, `${mem}%`);
-  setBar('gpu', gpu, `${gpu}%`);
+  const prev = state.cpuHistory[state.cpuHistory.length - 1] || 30;
+  const cpu  = Math.min(100, Math.max(5, parseFloat((prev + (Math.random()*14 - 7)).toFixed(1))));
+  const mem  = parseFloat((40 + Math.sin(Date.now()/8000)*15 + Math.random()*5).toFixed(1));
+  const gpu  = parseFloat((55 + Math.cos(Date.now()/6000)*20 + Math.random()*4).toFixed(1));
+  state.cpuHistory.push(cpu);
+  if (state.cpuHistory.length > 50) state.cpuHistory.shift();
+  setBar('cpu', cpu, cpu + '%');
+  setBar('mem', mem, mem + '%');
+  setBar('gpu', gpu, gpu + '%');
   drawMiniChart();
 }
-
 function setBar(id, val, label) {
-  const fill = document.getElementById(`${id}-bar`);
-  document.getElementById(`${id}-val`).textContent = label;
+  document.getElementById(id + '-val').textContent = label;
+  const fill = document.getElementById(id + '-bar');
   fill.style.width = val + '%';
   fill.className = 'bar-fill' + (val > 85 ? ' crit' : val > 65 ? ' warn' : '');
 }
-
 function drawMiniChart() {
   const canvas = document.getElementById('cpu-chart');
-  const ctx    = canvas.getContext('2d');
+  if (!canvas.offsetWidth) return;
   canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+  const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
-  ctx.clearRect(0,0,W,H);
-
-  const grad = ctx.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,'rgba(0,200,255,0.4)');
-  grad.addColorStop(1,'rgba(0,200,255,0)');
-
+  ctx.clearRect(0, 0, W, H);
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(0,200,255,0.4)');
+  grad.addColorStop(1, 'rgba(0,200,255,0)');
   ctx.beginPath();
-  cpuHistory.forEach((v,i) => {
-    const x = (i / (cpuHistory.length-1)) * W;
+  state.cpuHistory.forEach((v, i) => {
+    const x = (i / (state.cpuHistory.length - 1)) * W;
     const y = H - (v / 100) * H;
-    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   });
   ctx.strokeStyle = '#00c8ff'; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
   ctx.fillStyle = grad; ctx.fill();
 }
-
 setInterval(simulateStats, 1200);
 simulateStats();
 
-// ══════════════════════════════════════════════════════════════
-// OLLAMA COMMUNICATION
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
+// OLLAMA
+// ════════════════════════════════════════════
 function getHost()  { return (document.getElementById('ollama-host').value || 'http://localhost:11434').replace(/\/$/, ''); }
 function getModel() { return document.getElementById('model-select').value; }
 
 async function checkOllama() {
-  sysLog('Pinging Ollama...', 'info');
+  sysLog('Pinging Ollama…', 'info');
   try {
-    const r = await fetch(`${getHost()}/api/tags`);
-    if (r.ok) {
-      const data = await r.json();
-      const names = (data.models || []).map(m => m.name);
-      updateOllamaStatus(true);
-      toast(`Ollama OK · ${names.length} model(s) found`);
-      sysLog(`Connected. Models: ${names.join(', ')}`, 'info');
-      populateModels(names);
-    } else throw new Error(`HTTP ${r.status}`);
+    const r = await fetch(getHost() + '/api/tags');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data  = await r.json();
+    const names = (data.models || []).map(m => m.name);
+    setOllamaStatus(true);
+    toast('Ollama connected · ' + names.length + ' model(s)');
+    sysLog('Ollama OK. Models: ' + (names.join(', ') || 'none'), 'info');
+    if (names.length) {
+      const sel = document.getElementById('model-select');
+      sel.innerHTML = names.map(n => '<option value="' + n + '">' + n + '</option>').join('');
+    }
   } catch(e) {
-    updateOllamaStatus(false);
-    toast('Cannot reach Ollama: ' + e.message, true);
+    setOllamaStatus(false);
+    toast('Ollama unreachable: ' + e.message, true);
     sysLog('Ollama ping failed: ' + e.message, 'err');
   }
 }
-
-function populateModels(names) {
-  if (!names.length) return;
-  const sel = document.getElementById('model-select');
-  sel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
-}
-
-function updateOllamaStatus(online) {
-  const dot   = document.getElementById('dot-ollama');
-  const label = document.getElementById('label-ollama');
-  dot.className   = 'status-dot ' + (online ? 'green' : 'red');
-  label.textContent = online ? 'OLLAMA ONLINE' : 'OLLAMA OFFLINE';
+function setOllamaStatus(online) {
+  document.getElementById('dot-ollama').className   = 'status-dot ' + (online ? 'green' : 'red');
+  document.getElementById('label-ollama').textContent = online ? 'OLLAMA ONLINE' : 'OLLAMA OFFLINE';
 }
 
 async function callOllama(userText) {
-  const host  = getHost();
-  const model = getModel();
-
   const messages = [
     { role: 'system', content: settings.systemPrompt },
-    ...chatHistory.map(m => ({ role: m.role, content: m.content })),
-    { role: 'user', content: userText }
+    ...state.chatHistory.map(m => ({ role: m.role, content: m.content })),
+    { role: 'user', content: userText },
   ];
-
-  const response = await fetch(`${host}/api/chat`, {
+  const response = await fetch(getHost() + '/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model,
-      messages,
-      stream: true,
-      options: { temperature: settings.temperature, num_predict: settings.maxTokens }
-    })
+      model:    getModel(),
+      messages: messages,
+      stream:   true,
+      options:  { temperature: settings.temperature, num_predict: settings.maxTokens },
+    }),
   });
-
-  if (!response.ok) throw new Error(`Ollama error: HTTP ${response.status}`);
+  if (!response.ok) throw new Error('Ollama HTTP ' + response.status);
 
   const reader  = response.body.getReader();
   const decoder = new TextDecoder();
-  let   full    = '';
-
+  let full = '';
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-    const chunk = decoder.decode(value);
-    for (const line of chunk.split('\n')) {
+    for (const line of decoder.decode(value).split('\n')) {
       if (!line.trim()) continue;
       try {
-        const json = JSON.parse(line);
-        if (json.message?.content) {
-          full += json.message.content;
+        const j = JSON.parse(line);
+        if (j.message && j.message.content) {
+          full += j.message.content;
           updateStreamBubble(full);
         }
-      } catch {}
+      } catch(_) {}
     }
   }
   return full;
 }
 
-// ══════════════════════════════════════════════════════════════
-// CHAT
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
+// CHAT — send + render
+// ════════════════════════════════════════════
 function sendMessage() {
   const input = document.getElementById('user-input');
   const text  = input.value.trim();
-  if (!text || isGenerating) return;
-  input.value = ''; input.style.height = 'auto';
+  if (!text) return;
+  if (state.isGenerating) { toast('Please wait — JARVIS is thinking…'); return; }
+  input.value = '';
+  input.style.height = 'auto';
   processMessage(text);
 }
 
 async function processMessage(text) {
-  if (isGenerating) return;
-  isGenerating = true;
+  state.isGenerating = true;
+  setSendState(false);
 
   appendMessage('user', text);
-  chatHistory.push({ role: 'user', content: text });
+  state.chatHistory.push({ role: 'user', content: text });
   saveMemory(text);
 
   const typingId = showTyping();
   setReactorState(true);
-  sysLog(`Querying model [${getModel()}]…`, 'info');
+  sysLog('Querying [' + getModel() + ']…', 'info');
 
   try {
     removeTyping(typingId);
     createStreamBubble();
     const reply = await callOllama(text);
     finaliseStreamBubble(reply);
-    chatHistory.push({ role: 'assistant', content: reply });
-    sysLog('Response received.', 'info');
-    if (ttsEnabled) speak(reply);
+    state.chatHistory.push({ role: 'assistant', content: reply });
+    sysLog('Response received (' + reply.length + ' chars).', 'info');
+    speak(reply);
   } catch(e) {
     removeTyping(typingId);
-    appendMessage('ai', `⚠ Error: ${e.message}\n\nMake sure Ollama is running and the model is pulled.`);
+    appendMessage('ai', '⚠ Error: ' + e.message + '\n\nCheck that Ollama is running and the model is pulled.');
     toast(e.message, true);
     sysLog('Error: ' + e.message, 'err');
   } finally {
-    isGenerating = false;
+    state.isGenerating = false;
+    setSendState(true);
     setReactorState(false);
   }
 }
 
+function setSendState(enabled) {
+  const btn = document.getElementById('send-btn');
+  btn.disabled = !enabled;
+  btn.style.opacity = enabled ? '1' : '0.4';
+  btn.title = enabled ? 'Send' : 'Generating…';
+}
+
 function quickAsk(text) {
+  if (state.isGenerating) return;
   document.getElementById('user-input').value = text;
   sendMessage();
 }
 
-function handleKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-  // auto-resize
-  const ta = e.target;
-  ta.style.height = 'auto';
-  ta.style.height = Math.min(ta.scrollHeight, 110) + 'px';
-}
-
 function clearChat() {
-  chatHistory = [];
+  state.chatHistory = [];
   document.getElementById('chat-log').innerHTML = '';
   sysLog('Chat cleared.', 'warn');
-  toast('Chat history cleared.');
+  toast('Chat cleared.');
 }
 
-// ── Message rendering ──
+// ─── Message DOM ───
 function appendMessage(role, text) {
-  const log  = document.getElementById('chat-log');
-  const div  = document.createElement('div');
-  div.className = `msg ${role === 'user' ? 'user' : 'ai'}`;
-  div.innerHTML  = `
-    <div class="msg-avatar">${role === 'user' ? 'YOU' : 'JAR'}</div>
-    <div class="msg-bubble">${renderText(text)}</div>`;
+  const log = document.getElementById('chat-log');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+  div.innerHTML = '<div class="msg-avatar">' + (role === 'user' ? 'YOU' : 'JAR') + '</div>'
+    + '<div class="msg-bubble">' + renderText(text) + '</div>';
   log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
+  scrollChatToBottom();
 }
 
-let streamBubble = null;
+let streamEl = null;
 function createStreamBubble() {
   const log = document.getElementById('chat-log');
   const div = document.createElement('div');
-  div.className = 'msg ai'; div.id = 'stream-bubble';
-  div.innerHTML = `<div class="msg-avatar">JAR</div><div class="msg-bubble" id="stream-content"></div>`;
+  div.className = 'msg ai';
+  div.innerHTML = '<div class="msg-avatar">JAR</div><div class="msg-bubble" id="stream-content">▌</div>';
   log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
-  streamBubble = div;
+  streamEl = div.querySelector('#stream-content');
+  scrollChatToBottom();
 }
 function updateStreamBubble(text) {
-  const el = document.getElementById('stream-content');
-  if (el) { el.innerHTML = renderText(text); document.getElementById('chat-log').scrollTop = 9999; }
+  if (streamEl) {
+    streamEl.innerHTML = renderText(text) + '<span style="opacity:.6">▌</span>';
+    scrollChatToBottom();
+  }
 }
 function finaliseStreamBubble(text) {
-  updateStreamBubble(text);
-  if (streamBubble) streamBubble.id = '';
-  streamBubble = null;
+  if (streamEl) { streamEl.innerHTML = renderText(text); streamEl.id = ''; streamEl = null; }
+  scrollChatToBottom();
 }
-
-function renderText(text) {
-  // code blocks
-  text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_,lang,code) =>
-    `<pre>${escHtml(code.trim())}</pre>`);
-  // inline code
-  text = text.replace(/`([^`]+)`/g, (_,c) => `<code>${escHtml(c)}</code>`);
-  // bold
-  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  // newlines
-  text = text.replace(/\n/g, '<br>');
-  return text;
-}
-function escHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function scrollChatToBottom() {
+  const log = document.getElementById('chat-log');
+  log.scrollTop = log.scrollHeight;
 }
 
 let typingCounter = 0;
@@ -910,203 +822,329 @@ function showTyping() {
   const log = document.getElementById('chat-log');
   const div = document.createElement('div');
   div.className = 'msg ai'; div.id = id;
-  div.innerHTML = `<div class="msg-avatar">JAR</div>
-    <div class="msg-bubble">
-      <div class="typing-indicator">
-        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
-        <span class="thinking-text" style="margin-left:8px;">PROCESSING</span>
-      </div>
-    </div>`;
-  log.appendChild(div); log.scrollTop = log.scrollHeight;
+  div.innerHTML = '<div class="msg-avatar">JAR</div>'
+    + '<div class="msg-bubble"><div class="typing-indicator">'
+    + '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>'
+    + '<span class="thinking-text">PROCESSING</span></div></div>';
+  log.appendChild(div); scrollChatToBottom();
   return id;
 }
-function removeTyping(id) {
-  const el = document.getElementById(id);
-  if (el) el.remove();
-}
+function removeTyping(id) { const el = document.getElementById(id); if (el) el.remove(); }
 
-// Reactor
-function setReactorState(active) {
-  document.getElementById('reactor-core').classList.toggle('speaking', active);
+function renderText(raw) {
+  // code blocks first
+  let out = raw.replace(/```(\w*)\n?([\s\S]*?)```/g, function(_, lang, code) {
+    return '<pre>' + escHtml(code.trim()) + '</pre>';
+  });
+  out = out.replace(/`([^`\n]+)`/g, function(_, c) { return '<code>' + escHtml(c) + '</code>'; });
+  out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/\*(.+?)\*/g,     '<em>$1</em>');
+  out = out.replace(/\n/g, '<br>');
+  return out;
 }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function setReactorState(on) { document.getElementById('reactor-core').classList.toggle('speaking', on); }
 
-// ══════════════════════════════════════════════════════════════
-// VOICE INPUT (Web Speech API)
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
+// SPEECH TO TEXT
+// ════════════════════════════════════════════
 function toggleVoice() {
-  if (isListening) stopListening(); else startListening();
+  state.isListening ? stopListening() : startListening();
 }
 
 function startListening() {
-  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-    toast('Speech recognition not supported in this browser.', true); return;
-  }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  recognition = new SR();
-  recognition.lang = 'en-US'; recognition.continuous = false; recognition.interimResults = true;
+  if (!SR) {
+    toast('STT not supported. Use Chrome or Edge.', true);
+    sysLog('STT: SpeechRecognition API unavailable.', 'err');
+    return;
+  }
+  if (state.isListening) return;
 
-  recognition.onstart = () => {
-    isListening = true;
-    document.getElementById('mic-btn').classList.add('active');
-    document.getElementById('mic-btn').textContent = '🔴';
-    sysLog('Listening…', 'info');
+  const rec = new SR();
+  rec.lang            = 'en-US';
+  rec.continuous      = false;
+  rec.interimResults  = true;
+  rec.maxAlternatives = 1;
+  state.recognition   = rec;
+
+  const input = document.getElementById('user-input');
+  const micBtn = document.getElementById('mic-btn');
+
+  rec.onstart = () => {
+    state.isListening = true;
+    micBtn.classList.add('active');
+    micBtn.textContent = '🔴';
+    input.classList.add('listening');
+    input.placeholder = '🎙️ Listening… speak now';
+    input.value = '';
+    document.getElementById('dot-stt').className = 'status-dot green';
+    document.getElementById('label-stt').textContent = 'LISTENING';
+    sysLog('STT: Listening started.', 'info');
     startWaveform();
   };
-  recognition.onresult = e => {
-    const transcript = Array.from(e.results).map(r => r[0].transcript).join('');
-    document.getElementById('user-input').value = transcript;
+
+  rec.onresult = (e) => {
+    let interim = '', final = '';
+    for (let i = 0; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    input.value = final || interim;
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 110) + 'px';
   };
-  recognition.onend = () => {
-    isListening = false;
-    document.getElementById('mic-btn').classList.remove('active');
-    document.getElementById('mic-btn').textContent = '🎙️';
-    stopWaveform();
-    const text = document.getElementById('user-input').value.trim();
-    if (text) sendMessage();
+
+  rec.onerror = (e) => {
+    const msgs = {
+      'no-speech':     'No speech detected — try again.',
+      'audio-capture': 'No microphone found.',
+      'not-allowed':   'Microphone access denied. Allow it in browser settings.',
+      'network':       'Network error during speech recognition.',
+      'aborted':       'Listening cancelled.',
+    };
+    sysLog('STT error: ' + e.error, 'err');
+    toast(msgs[e.error] || 'STT error: ' + e.error, true);
+    cleanupListeningUI();
   };
-  recognition.onerror = e => { sysLog('STT error: ' + e.error, 'err'); stopListening(); };
-  recognition.start();
+
+  rec.onend = () => {
+    sysLog('STT: Recognition ended.', 'info');
+    cleanupListeningUI();
+    const text = input.value.trim();
+    if (text && !state.isGenerating) {
+      // short pause so user sees what was captured
+      setTimeout(() => sendMessage(), 300);
+    }
+  };
+
+  try {
+    rec.start();
+  } catch(e) {
+    sysLog('STT start error: ' + e.message, 'err');
+    toast('Could not start microphone: ' + e.message, true);
+    cleanupListeningUI();
+  }
 }
 
 function stopListening() {
-  if (recognition) { recognition.stop(); recognition = null; }
-  isListening = false;
-  document.getElementById('mic-btn').classList.remove('active');
-  document.getElementById('mic-btn').textContent = '🎙️';
+  if (state.recognition) {
+    try { state.recognition.stop(); } catch(_) {}
+    state.recognition = null;
+  }
+  cleanupListeningUI();
+}
+
+function cleanupListeningUI() {
+  state.isListening = false;
+  const micBtn = document.getElementById('mic-btn');
+  micBtn.classList.remove('active');
+  micBtn.textContent = '🎙️';
+  const input = document.getElementById('user-input');
+  input.classList.remove('listening');
+  input.placeholder = 'Speak your command, sir…';
+  document.getElementById('dot-stt').className = 'status-dot yellow';
+  document.getElementById('label-stt').textContent = 'STT READY';
   stopWaveform();
 }
 
-// ══════════════════════════════════════════════════════════════
-// VOICE OUTPUT (TTS)
-// ══════════════════════════════════════════════════════════════
-function populateVoices() {
-  const sel    = document.getElementById('tts-voice-select');
+// ════════════════════════════════════════════
+// TEXT TO SPEECH
+// ════════════════════════════════════════════
+function loadTTSVoices() {
   const voices = speechSynthesis.getVoices();
-  sel.innerHTML = voices.map((v,i) => `<option value="${i}">${v.name}</option>`).join('');
+  speechSynthesis.getVoices();
+  if (!voices.length) return false;
+  state.ttsVoices = voices;
+  const sel = document.getElementById('tts-voice-select');
+  sel.innerHTML = voices.map((v, i) =>
+    '<option value="' + i + '">' + v.name + ' (' + v.lang + ')</option>'
+  ).join('');
+  // prefer first English voice
+  const enIdx = voices.findIndex(v => v.lang.startsWith('en'));
+  if (enIdx >= 0) sel.value = String(enIdx);
+  sysLog('TTS: ' + voices.length + ' voices loaded.', 'info');
+  return true;
 }
-speechSynthesis.onvoiceschanged = populateVoices;
-populateVoices();
+
+function ensureVoices(callback) {
+  if (state.ttsVoices.length) { callback(); return; }
+  // voices not loaded yet — retry
+  let attempts = 0;
+  const retry = setInterval(() => {
+    attempts++;
+    if (loadTTSVoices()) { clearInterval(retry); callback(); }
+    else if (attempts > 20) { clearInterval(retry); callback(); } // give up after 4s
+  }, 200);
+}
+
+// initial load attempts
+loadTTSVoices();
+if (typeof speechSynthesis.onvoiceschanged !== 'undefined') {
+  speechSynthesis.onvoiceschanged = () => loadTTSVoices();
+}
 
 function toggleTTS() {
-  ttsEnabled = !ttsEnabled;
+  state.ttsEnabled = !state.ttsEnabled;
   const btn = document.getElementById('tts-toggle-btn');
-  btn.textContent = ttsEnabled ? '🔊 TTS ON' : 'TTS OFF';
-  btn.className = ttsEnabled ? 'btn success' : 'btn';
-  toast(ttsEnabled ? 'Text-to-speech enabled.' : 'Text-to-speech disabled.');
+  btn.textContent = state.ttsEnabled ? '🔊 TTS ON' : '🔇 TTS OFF';
+  btn.className   = state.ttsEnabled ? 'btn success' : 'btn';
+  document.getElementById('dot-tts').className    = 'status-dot ' + (state.ttsEnabled ? 'green' : 'red');
+  document.getElementById('label-tts').textContent = state.ttsEnabled ? 'TTS ON' : 'TTS OFF';
+  toast(state.ttsEnabled ? 'Voice responses enabled.' : 'Voice responses disabled.');
+  sysLog('TTS: ' + (state.ttsEnabled ? 'enabled' : 'disabled'), 'info');
 }
 
 function speak(text) {
-  stopSpeech();
-  const clean = text.replace(/```[\s\S]*?```/g,'').replace(/`[^`]+`/g,'').replace(/\*\*/g,'').replace(/<[^>]+>/g,'');
-  const utt   = new SpeechSynthesisUtterance(clean);
-  const voices = speechSynthesis.getVoices();
-  const idx    = parseInt(document.getElementById('tts-voice-select').value) || 0;
-  if (voices[idx]) utt.voice = voices[idx];
-  utt.rate  = 1.05; utt.pitch = 0.9;
-  utt.onstart = () => setReactorState(true);
-  utt.onend   = () => setReactorState(false);
-  currentUtterance = utt;
+  if (!state.ttsEnabled) return;
+  ensureVoices(() => _doSpeak(text));
+}
+
+function _doSpeak(text) {
+  // cancel any current speech
+  speechSynthesis.cancel();
+
+  const clean = text
+    .replace(/```[\s\S]*?```/g, 'code block.')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/\*(.+?)\*/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/#{1,6}\s*/g, '')
+    .replace(/\n{2,}/g, '. ')
+    .replace(/\n/g, ' ')
+    .trim();
+  if (!clean) return;
+
+  const utt = new SpeechSynthesisUtterance(clean);
+  const idx = parseInt(document.getElementById('tts-voice-select').value, 10);
+  if (state.ttsVoices[idx]) utt.voice = state.ttsVoices[idx];
+  utt.rate   = 1.0;
+  utt.pitch  = 0.85;
+  utt.volume = 1.0;
+
+  utt.onstart = () => { setReactorState(true); sysLog('TTS: Speaking…', 'info'); };
+  utt.onend   = () => { setReactorState(false); sysLog('TTS: Done.', 'info'); };
+  utt.onerror = (e) => { setReactorState(false); sysLog('TTS error: ' + e.error, 'err'); };
+
+  // Chrome: sometimes needs a resume
+  if (speechSynthesis.paused) speechSynthesis.resume();
   speechSynthesis.speak(utt);
 }
 
 function stopSpeech() {
   speechSynthesis.cancel();
   setReactorState(false);
+  sysLog('TTS: Stopped.', 'warn');
 }
 
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 // WAVEFORM VISUALIZER
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 async function startWaveform() {
+  stopIdleWave();
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    audioCtx  = new (window.AudioContext || window.webkitAudioContext)();
-    const src = audioCtx.createMediaStreamSource(micStream);
-    analyserNode = audioCtx.createAnalyser();
-    analyserNode.fftSize = 128;
-    src.connect(analyserNode);
-    drawWaveform();
-  } catch(e) { sysLog('Mic access denied.', 'warn'); }
+    state.micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    state.audioCtx  = new (window.AudioContext || window.webkitAudioContext)();
+    const src = state.audioCtx.createMediaStreamSource(state.micStream);
+    state.analyser = state.audioCtx.createAnalyser();
+    state.analyser.fftSize = 128;
+    src.connect(state.analyser);
+    drawLiveWaveform();
+    sysLog('Microphone active.', 'info');
+  } catch(e) {
+    sysLog('Mic access denied: ' + e.message, 'warn');
+  }
 }
 
 function stopWaveform() {
-  if (waveAnimId) cancelAnimationFrame(waveAnimId);
-  if (micStream)  micStream.getTracks().forEach(t => t.stop());
-  if (audioCtx)   audioCtx.close();
-  const c = document.getElementById('waveform-canvas');
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0,0,c.width,c.height);
+  if (state.waveAnimId) { cancelAnimationFrame(state.waveAnimId); state.waveAnimId = null; }
+  if (state.micStream)  { state.micStream.getTracks().forEach(t => t.stop()); state.micStream = null; }
+  if (state.audioCtx)   { try { state.audioCtx.close(); } catch(_){} state.audioCtx = null; }
+  state.analyser = null;
+  clearWaveCanvas();
+  startIdleWave();
 }
 
-function drawWaveform() {
+function clearWaveCanvas() {
+  const c = document.getElementById('waveform-canvas');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+}
+
+function drawLiveWaveform() {
   const canvas = document.getElementById('waveform-canvas');
-  canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
-  const ctx   = canvas.getContext('2d');
-  const data  = new Uint8Array(analyserNode.frequencyBinCount);
+  canvas.width  = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  const ctx  = canvas.getContext('2d');
+  const data = new Uint8Array(state.analyser.frequencyBinCount);
 
   function frame() {
-    waveAnimId = requestAnimationFrame(frame);
-    analyserNode.getByteFrequencyData(data);
+    state.waveAnimId = requestAnimationFrame(frame);
+    state.analyser.getByteFrequencyData(data);
     const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0,0,W,H);
-    const bar = W / data.length;
-    data.forEach((val,i) => {
+    ctx.clearRect(0, 0, W, H);
+    const bw = W / data.length;
+    data.forEach((val, i) => {
       const h = (val / 255) * H;
-      ctx.fillStyle = `hsl(${180 + val*0.3}, 100%, 60%)`;
-      ctx.fillRect(i * bar, H - h, bar - 1, h);
+      ctx.fillStyle = 'hsl(' + (180 + val * 0.3) + ',100%,60%)';
+      ctx.fillRect(i * bw, H - h, bw - 1, h);
     });
   }
   frame();
 }
 
-// idle waveform animation
-function drawIdleWave() {
+let idleT = 0;
+function startIdleWave() {
+  stopIdleWave();
   const canvas = document.getElementById('waveform-canvas');
-  canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+  canvas.width  = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
   const ctx = canvas.getContext('2d');
-  let t = 0;
+
   function tick() {
-    if (isListening) return;
-    requestAnimationFrame(tick);
+    state.idleAnimId = requestAnimationFrame(tick);
     const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0,0,W,H);
+    ctx.clearRect(0, 0, W, H);
     ctx.strokeStyle = '#00c8ff44'; ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 0; x < W; x++) {
-      const y = H/2 + Math.sin((x * 0.05) + t) * 5 + Math.sin((x * 0.02) + t*1.3) * 3;
-      x === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      const y = H/2 + Math.sin(x * 0.05 + idleT) * 5 + Math.sin(x * 0.02 + idleT * 1.3) * 3;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
-    ctx.stroke(); t += 0.04;
+    ctx.stroke();
+    idleT += 0.04;
   }
   tick();
 }
-setTimeout(drawIdleWave, 200);
+function stopIdleWave() {
+  if (state.idleAnimId) { cancelAnimationFrame(state.idleAnimId); state.idleAnimId = null; }
+}
 
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 // MEMORY
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 function saveMemory(text) {
-  if (text.length < 10) return;
+  if (text.length < 8) return;
   const snippet = text.slice(0, 60) + (text.length > 60 ? '…' : '');
-  memoryItems.unshift({ text, snippet, ts: new Date().toLocaleTimeString() });
-  if (memoryItems.length > 8) memoryItems.pop();
+  state.memoryItems.unshift({ text, snippet, ts: new Date().toLocaleTimeString() });
+  if (state.memoryItems.length > 10) state.memoryItems.pop();
   renderMemory();
 }
-
 function renderMemory() {
-  const el = document.getElementById('mem-list');
-  el.innerHTML = memoryItems.map((m,i) =>
-    `<div class="mem-item" title="${escHtml(m.text)}" onclick="recallMemory(${i})">[${m.ts}] ${escHtml(m.snippet)}</div>`
+  document.getElementById('mem-list').innerHTML = state.memoryItems.map((m, i) =>
+    '<div class="mem-item" title="' + escHtml(m.text) + '" onclick="recallMemory(' + i + ')">'
+    + '[' + m.ts + '] ' + escHtml(m.snippet) + '</div>'
   ).join('');
 }
-
 function recallMemory(i) {
-  document.getElementById('user-input').value = memoryItems[i].text;
+  document.getElementById('user-input').value = state.memoryItems[i].text;
+  document.getElementById('user-input').focus();
 }
 
-// ══════════════════════════════════════════════════════════════
-// SETTINGS MODAL
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════════
 function openSettings() {
   document.getElementById('system-prompt').value = settings.systemPrompt;
   document.getElementById('temp-input').value    = settings.temperature;
@@ -1116,62 +1154,92 @@ function openSettings() {
 function closeSettings() { document.getElementById('settings-modal').style.display = 'none'; }
 function saveSettings() {
   settings.systemPrompt = document.getElementById('system-prompt').value;
-  settings.temperature  = parseFloat(document.getElementById('temp-input').value);
-  settings.maxTokens    = parseInt(document.getElementById('max-tokens').value);
-  closeSettings();
-  toast('Settings saved.');
-  sysLog('Settings updated.', 'info');
+  settings.temperature  = parseFloat(document.getElementById('temp-input').value) || 0.7;
+  settings.maxTokens    = parseInt(document.getElementById('max-tokens').value)   || 2048;
+  closeSettings(); toast('Settings saved.'); sysLog('Settings updated.', 'info');
 }
 
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 // EXPORT
-// ══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 function exportChat() {
-  if (!chatHistory.length) { toast('No chat to export.'); return; }
-  const lines = chatHistory.map(m => `[${m.role.toUpperCase()}]\n${m.content}\n`).join('\n---\n\n');
-  const blob  = new Blob([lines], { type: 'text/plain' });
-  const url   = URL.createObjectURL(blob);
-  const a     = Object.assign(document.createElement('a'), { href: url, download: 'jarvis-chat.txt' });
-  a.click(); URL.revokeObjectURL(url);
+  if (!state.chatHistory.length) { toast('No chat to export.'); return; }
+  const txt  = state.chatHistory.map(m => '[' + m.role.toUpperCase() + ']\n' + m.content).join('\n\n---\n\n');
+  const blob = new Blob([txt], { type: 'text/plain' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'jarvis-chat.txt'; a.click();
+  URL.revokeObjectURL(url);
   toast('Chat exported.');
 }
 
-// ══════════════════════════════════════════════════════════════
-// TOAST & LOG
-// ══════════════════════════════════════════════════════════════
-function toast(msg, isErr=false) {
-  const wrap = document.getElementById('toast-wrap');
-  const el   = document.createElement('div');
+// ════════════════════════════════════════════
+// TOAST + LOG
+// ════════════════════════════════════════════
+function toast(msg, isErr) {
+  const el = document.createElement('div');
   el.className = 'toast' + (isErr ? ' err' : '');
   el.textContent = (isErr ? '⚠ ' : '✓ ') + msg;
-  wrap.appendChild(el);
+  document.getElementById('toast-wrap').appendChild(el);
   setTimeout(() => el.remove(), 3100);
 }
 
-function sysLog(msg, type='info') {
-  const el   = document.getElementById('terminal-log');
+function sysLog(msg, type) {
+  type = type || 'info';
+  const box  = document.getElementById('log-box');
   const line = document.createElement('div');
   const time = new Date().toLocaleTimeString('en-US', {hour12:false});
-  line.className = 'log-line ' + type;
-  line.textContent = `[${time}] ${msg}`;
-  el.appendChild(line);
-  el.scrollTop = el.scrollHeight;
-  while (el.children.length > 80) el.removeChild(el.firstChild);
+  line.className   = 'log-line ' + type;
+  line.textContent = '[' + time + '] ' + msg;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;  // auto-scroll to latest
+  // keep max 120 lines
+  while (box.children.length > 120) box.removeChild(box.firstChild);
 }
 
-// ══════════════════════════════════════════════════════════════
-// BOOT SEQUENCE
-// ══════════════════════════════════════════════════════════════
-async function boot() {
-  sysLog('JARVIS initialising…', 'info');
-  sysLog('Loading speech synthesis…', 'info');
-  sysLog('Checking Ollama connection…', 'info');
-  await checkOllama();
+// ════════════════════════════════════════════
+// INPUT HANDLERS
+// ════════════════════════════════════════════
+document.getElementById('user-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+  // auto-resize textarea
   setTimeout(() => {
-    appendMessage('ai', `**Online, sir.** I am JARVIS — your Just A Rather Very Intelligent System.\n\nI am connected to your local Ollama instance. To begin, simply type or speak your command. You can also use the quick-access tools on the right panel.\n\nHow may I assist you today?`);
-    chatHistory.push({ role: 'assistant', content: 'Online, sir. I am JARVIS — your Just A Rather Very Intelligent System. How may I assist you today?' });
-    sysLog('Boot sequence complete.', 'info');
-  }, 600);
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 110) + 'px';
+  }, 0);
+});
+
+document.getElementById('send-btn').addEventListener('click', function() {
+  sendMessage();
+});
+
+// ════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════
+async function boot() {
+  sysLog('JARVIS boot sequence started.', 'info');
+  sysLog('Initialising speech subsystem…', 'info');
+  sysLog('Loading voice engines…', 'info');
+
+  // kick off idle waveform
+  setTimeout(startIdleWave, 300);
+
+  // check ollama
+  await checkOllama();
+
+  // display boot message
+  const greeting = 'Online, sir. I am JARVIS — your Just A Rather Very Intelligent System.\n\nVoice responses are enabled. Click the 🎙️ mic button to speak hands-free, or type below.\n\nHow may I assist you today?';
+  appendMessage('ai', greeting);
+  state.chatHistory.push({ role: 'assistant', content: greeting });
+  sysLog('Boot complete. Ready.', 'info');
+
+  // speak greeting once voices are ready
+  ensureVoices(() => {
+    setTimeout(() => speak('Online, sir. I am JARVIS. How may I assist you today?'), 400);
+  });
 }
 
 boot();
